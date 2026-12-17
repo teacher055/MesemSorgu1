@@ -1,0 +1,15 @@
+{
+  "name": "Şehit Atıf Akay MESEM Bilgi Sistemi",
+  "short_name": "MESEM Bilgi",
+  "start_url": "/MesemSorgu1/",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#c8102e",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

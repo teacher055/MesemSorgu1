@@ -1,1 +1,110 @@
-Merhaba
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Şehit Atıf Akay MESEM</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#c8102e">
+  <script src="https://onesignal.com" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "0350a288-5844-4d84-8f17-9730f6bddb65",
+        serviceWorkerParam: { scope: "/MesemSorgu1/" },
+        serviceWorkerPath: "/MesemSorgu1/OneSignalSDKWorker.js"
+      });
+    });
+  </script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 12px; background: #f1f5f9; color: #1e293b; }
+    .box { max-width: 500px; margin: 10px auto; background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    h2 { margin: 0 0 4px; color: #c8102e; font-size: 20px; text-align: center; }
+    .sub { margin: 0 0 16px; font-size: 13px; color: #64748b; text-align: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
+    input { width: 100%; padding: 13px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 16px; margin-bottom: 10px; }
+    button { width: 100%; padding: 13px; background: #c8102e; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .btn-sub { background: #0f172a; margin-top: 12px; display: none; }
+    .msg { text-align: center; padding: 12px; border-radius: 8px; margin-top: 12px; display: none; font-weight: 600; }
+    .warn { background: #fef3c7; color: #92400e; }
+    .ok { background: #dcfce7; color: #166534; }
+    .card { background: #f8fafc; padding: 12px; border-radius: 10px; border-left: 4px solid #c8102e; margin: 15px 0; font-size: 14px; }
+    .card p { margin: 4px 0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
+    .stat { padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .stat span { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 4px; }
+    .stat strong { font-size: 18px; color: #c8102e; }
+  </style>
+</head>
+<body>
+<div class="box">
+  <h2>Şehit Atıf Akay MESEM</h2>
+  <p class="sub">Okul Günü, Sınıf ve Devamsızlık Takip Sistemi</p>
+  <input type="text" id="tc" maxlength="11" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="T.C. Kimlik Numaranızı Giriniz...">
+  <button onclick="sorgula()">Bilgilerimi Sorgula</button>
+  <div id="yuk" class="msg" style="color:#64748b;">Bilgiler getiriliyor...</div>
+  <div id="hata" class="msg warn"></div>
+  <div id="sonuc" style="display:none;">
+    <div class="card">
+      <p><b>Okul No:</b> <span id="rNo"></span></p>
+      <p><b>Ad Soyad:</b> <span id="rAd"></span></p>
+      <p><b>Dal:</b> <span id="rDal"></span></p>
+      <p><b>Sınıf / Okul Günü:</b> <span id="rSin" style="color:#c8102e;font-weight:bold;"></span></p>
+    </div>
+    <div class="grid">
+      <div class="stat"><span>OKUL DEVAMSIZLIĞI</span><strong id="rOkul"></strong></div>
+      <div class="stat"><span>İŞLETME DEVAMSIZLIĞI</span><strong id="rIsl"></strong></div>
+    </div>
+    <button id="bBild" class="btn-sub" onclick="bildirimAc()">🔔 Bu Öğrenci İçin Bildirimleri Aç</button>
+    <div id="bOnay" class="msg ok">✅ Bildirimler aktif edildi!</div>
+  </div>
+</div>
+<script>
+  var API = "https://google.com";
+  var aktifTc = "";
+  function sorgula() {
+    var tc = document.getElementById("tc").value;
+    document.getElementById("hata").style.display = "none";
+    document.getElementById("sonuc").style.display = "none";
+    document.getElementById("bOnay").style.display = "none";
+    if (tc.length !== 11) {
+      document.getElementById("hata").innerText = "11 haneli T.C. Kimlik Numaranızı giriniz.";
+      document.getElementById("hata").style.display = "block";
+      return;
+    }
+    aktifTc = tc;
+    document.getElementById("yuk").style.display = "block";
+    fetch(API + "?tc=" + tc).then(r => r.json()).then(d => {
+      document.getElementById("yuk").style.display = "none";
+      if (d.durum === "bulundu") {
+        document.getElementById("rNo").innerText = d.kayit.ogrNo;
+        document.getElementById("rAd").innerText = d.kayit.adSoyad;
+        document.getElementById("rDal").innerText = d.kayit.dalAdi;
+        document.getElementById("rSin").innerText = d.kayit.sinifSube;
+        document.getElementById("rOkul").innerText = d.kayit.sinirAltiMi ? d.kayit.okulDev : d.kayit.okulDev + " Gün";
+        document.getElementById("rIsl").innerText = d.kayit.sinirAltiMi ? d.kayit.islDev : d.kayit.islDev + " Gün";
+        document.getElementById("sonuc").style.display = "block";
+        document.getElementById("bBild").style.display = "block";
+      } else {
+        document.getElementById("hata").innerText = "Kayıt bulunamadı.";
+        document.getElementById("hata").style.display = "block";
+      }
+    }).catch(() => {
+      document.getElementById("yuk").style.display = "none";
+      document.getElementById("hata").innerText = "Bağlantı hatası.";
+      document.getElementById("hata").style.display = "block";
+    });
+  }
+  function bildirimAc() {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.Notifications.requestPermission();
+      await OneSignal.login(aktifTc);
+      document.getElementById("bBild").style.display = "none";
+      document.getElementById("bOnay").style.display = "block";
+    });
+  }
+</script>
+</body>
+</html>
